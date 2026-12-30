@@ -20,10 +20,12 @@ The REST API behind [DailyDose](https://github.com/YonAndualem/DailyDose), a dai
 | GET | `/api/quotes/random/of-the-day` | Quote of the day |
 | GET | `/api/quotes/:id` | One quote by ID |
 | GET | `/api/quotes/uuid/:uuid` | One quote by UUID |
-| POST | `/api/quotes` | Generate a quote with Gemini; `category` is required |
-| PUT | `/api/quotes/:id` | Edit a quote |
-| DELETE | `/api/quotes/:id` | Delete a quote |
+| POST 🔒 | `/api/quotes` | Generate a quote with Gemini; `category` is required |
+| PUT 🔒 | `/api/quotes/:id` | Edit a quote |
+| DELETE 🔒 | `/api/quotes/:id` | Delete a quote |
 | GET | `/api/categories` | List categories |
+
+🔒 needs the `x-api-key` header to match `ADMIN_API_KEY`. If that variable isn't set, these endpoints are disabled.
 
 ## Run it locally
 
@@ -40,7 +42,10 @@ Create `.env`:
 ```
 DATABASE_URL=
 GEMINI_API_KEY=
+ADMIN_API_KEY=
 ```
+
+`ADMIN_API_KEY` is a long random value you choose, for example from `openssl rand -hex 32`.
 
 Then create the tables, add quotes and start the API:
 

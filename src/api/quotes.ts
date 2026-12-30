@@ -3,6 +3,7 @@ import { db } from '../db/index';
 import { quotes, categories } from '../db/schema';
 import { ilike, eq, and, or, between } from 'drizzle-orm';
 import { generateWithGemini } from '../gemini';
+import { requireApiKey } from '../middleware/requireApiKey';
 
 // Utility function to parse quote and author from Gemini response
 function parseQuoteAndAuthor(geminiText: string): { quote: string; author: string } {
@@ -24,7 +25,7 @@ function parseQuoteAndAuthor(geminiText: string): { quote: string; author: strin
 const router = express.Router();
 
 // Create a quote powered by Gemini
-router.post('/', async (req, res) => {
+router.post('/', requireApiKey, async (req, res) => {
     try {
         const { category, author, type, date } = req.body;
 
@@ -137,7 +138,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // Edit quote (manual, not Gemini-powered)
-router.put('/:id', async (req, res) => {
+router.put('/:id', requireApiKey, async (req, res) => {
     try {
         const id = Number(req.params.id);
         const { quote, author, category, type, date } = req.body;
@@ -170,7 +171,7 @@ router.put('/:id', async (req, res) => {
 });
 
 // Delete quote
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requireApiKey, async (req, res) => {
     try {
         const id = Number(req.params.id);
         if (isNaN(id)) return res.status(400).json({ error: 'Invalid ID' });
