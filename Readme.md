@@ -2,7 +2,7 @@
 
 The REST API behind [DailyDose](https://github.com/YonAndualem/DailyDose), a daily quote app. Quotes are generated with Google Gemini, stored in PostgreSQL and served from Vercel.
 
-**Live API:** https://daily-dose-backend.vercel.app
+**Live API:** [quote of the day](https://daily-dose-backend-yonas-berhanu-andualems-projects.vercel.app/api/quotes/random/of-the-day)
 
 ## How it works
 
