@@ -1,82 +1,53 @@
-# DailyDose-Backend
+# DailyDose Backend
 
-A TypeScript-powered backend for the DailyDose application, providing daily inspirational quotes via a RESTful API.
+The REST API behind [DailyDose](https://github.com/YonAndualem/DailyDose), a daily quote app. Quotes are generated with Google Gemini, stored in PostgreSQL and served from Vercel.
 
-**Live API:** [https://daily-dose-backend.vercel.app](https://daily-dose-backend.vercel.app)
+**Live API:** https://daily-dose-backend.vercel.app
 
----
+## How it works
 
-## Features
+- A GitHub Actions job runs every day at midnight UTC and adds new quotes with Gemini.
+- The quote of the day is picked once per UTC day, so everyone sees the same one.
+- A second workflow cleans up stored quotes.
 
-- **TypeScript:** Type-safe, maintainable server code.
-- **REST API:** Easily connect with any frontend or mobile app.
-- **Daily Quotes:** Serves a unique quote every day.
-- **Random Quotes:** Retrieve random or categorized quotes.
-- **Vercel Deployment:** Instant cloud deployment and free hosting.
-- **(Optional) Authentication:** (Add if you support auth)
-- **(Optional) Database Integration:** (Add DB info if applicable)
+**Built with:** TypeScript, Express, Drizzle ORM, PostgreSQL (Neon), Google Gemini, Vercel
 
----
+## Endpoints
 
-## Getting Started
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/quotes` | List quotes; filter with `?category=` and `?author=` |
+| GET | `/api/quotes/random/of-the-day` | Quote of the day |
+| GET | `/api/quotes/:id` | One quote by ID |
+| GET | `/api/quotes/uuid/:uuid` | One quote by UUID |
+| POST | `/api/quotes` | Generate a quote with Gemini; `category` is required |
+| PUT | `/api/quotes/:id` | Edit a quote |
+| DELETE | `/api/quotes/:id` | Delete a quote |
+| GET | `/api/categories` | List categories |
 
-### Prerequisites
+## Run it locally
 
-- Node.js (v18+ recommended)
-- npm or yarn
-
-### Installation
+You need Node.js 20, a PostgreSQL database and a Gemini API key.
 
 ```bash
 git clone https://github.com/YonAndualem/DailyDose-Backend.git
 cd DailyDose-Backend
 npm install
-# or
-yarn install
 ```
 
-### Running Locally
+Create `.env`:
+
+```
+DATABASE_URL=
+GEMINI_API_KEY=
+```
+
+Then create the tables, add quotes and start the API:
 
 ```bash
-npm run dev
-# or
-yarn dev
+npx drizzle-kit push
+npm run seed:quotes
+npx vercel dev
 ```
 
-The server should start at `http://localhost:3000` by default.
-
----
-
-## API Endpoints
-
-| Method | Endpoint            | Description                     |
-|--------|---------------------|---------------------------------|
-| GET    | `/api/quote`        | Get the quote of the day        |
-| GET    | `/api/random`       | Get a random quote              |
-| GET    | `/api/categories`   | List all available categories   |
-| GET    | `/api/quotes/:id`   | Get a quote by ID               |
-
----
-
-## Deployment
-
-This project is deployed on [Vercel](https://vercel.com/).  
-To deploy your own:
-
-1. Push your repo to GitHub.
-2. Connect the repo on [vercel.com](https://vercel.com/import).
-3. Configure any environment variables.
-4. Deploy!
-
----
-
-## Contributing
-
-Contributions welcome! Please open an issue or pull request.
-
----
-
-
-## Author
-
-- [YonAndualem](https://github.com/YonAndualem)
+The app is exported as a Vercel function and doesn't open a port by itself, so use `vercel dev` rather than `npm run dev`.
